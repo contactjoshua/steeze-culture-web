@@ -8,7 +8,7 @@ export const Route = createFileRoute("/product/$id")({
   loader: ({ params }) => {
     const product = getProduct(params.id);
     if (!product) throw notFound();
-    return { product };
+    return { product } as { product: NonNullable<ReturnType<typeof getProduct>> };
   },
   head: ({ loaderData }) => ({
     meta: loaderData

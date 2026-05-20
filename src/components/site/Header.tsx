@@ -1,7 +1,8 @@
 import { Link } from "@tanstack/react-router";
-import { ShoppingBag, User, Menu, X } from "lucide-react";
+import { ShoppingBag, User, Menu, X, Shield } from "lucide-react";
 import { useState } from "react";
 import { useCart } from "@/lib/cart";
+import { useIsAdmin } from "@/lib/use-admin";
 
 const nav = [
   { to: "/", label: "Home" },
@@ -11,6 +12,7 @@ const nav = [
 
 export function Header() {
   const { count } = useCart();
+  const { data: isAdmin } = useIsAdmin();
   const [open, setOpen] = useState(false);
 
   return (
@@ -45,6 +47,11 @@ export function Header() {
         </nav>
 
         <div className="flex items-center gap-1">
+          {isAdmin && (
+            <Link to="/admin" className="p-2 hover:text-primary transition-colors" aria-label="Admin">
+              <Shield size={20} />
+            </Link>
+          )}
           <Link to="/account" className="p-2 hover:text-primary transition-colors" aria-label="Account">
             <User size={20} />
           </Link>

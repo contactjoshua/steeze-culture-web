@@ -1,7 +1,7 @@
 import { createFileRoute, Link, notFound } from "@tanstack/react-router";
 import { useState } from "react";
 import { Star, ShoppingBag, Truck, Shield, RotateCcw } from "lucide-react";
-import { getProduct, stockLabel } from "@/lib/products";
+import { getProduct, stockLabel, type Product } from "@/lib/products";
 import { formatINR, useCart } from "@/lib/cart";
 
 export const Route = createFileRoute("/product/$id")({
@@ -31,7 +31,7 @@ export const Route = createFileRoute("/product/$id")({
 });
 
 function ProductPage() {
-  const { product } = Route.useLoaderData();
+  const { product } = Route.useLoaderData() as { product: Product };
   const { add } = useCart();
   const [size, setSize] = useState<string | null>(null);
   const [added, setAdded] = useState(false);

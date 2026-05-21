@@ -60,13 +60,13 @@ function Index() {
         </div>
       </section>
 
-      <div className="border-y border-border bg-primary overflow-hidden py-3">
-        <div className="ticker flex whitespace-nowrap font-display tracking-widest text-sm text-primary-foreground">
+      <div className="border-y border-border bg-black overflow-hidden py-3">
+        <div className="ticker flex whitespace-nowrap font-display tracking-widest text-sm text-white">
           {Array.from({ length: 2 }).map((_, i) => (
             <span key={i} className="flex shrink-0">
               {["FREE SHIPPING OVER ₹1999","COD AVAILABLE","UPI · GPAY · PHONEPE","NEW DROPS EVERY FRIDAY","MADE IN INDIA"].concat(["FREE SHIPPING OVER ₹1999","COD AVAILABLE","UPI · GPAY · PHONEPE","NEW DROPS EVERY FRIDAY","MADE IN INDIA"]).map((t,j) => (
                 <span key={j} className="mx-8 flex items-center gap-8">
-                  {t} <span className="text-primary">&bull;</span>
+                  {t} <span className="text-white/40">&bull;</span>
                 </span>
               ))}
             </span>

@@ -1,6 +1,6 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { ArrowRight } from "lucide-react";
-import hero from "@/assets/hero.jpg";
+import hero from "@/assets/Streetz.png";
 import { PRODUCTS, CATEGORIES } from "@/lib/products";
 import { ProductCard } from "@/components/site/ProductCard";
 
@@ -15,24 +15,24 @@ function Index() {
   return (
     <div>
       {/* HERO */}
-      <section className="relative overflow-hidden">
-        <div className="relative h-[88vh] min-h-[600px]">
+      <section className="relative overflow-hidden bg-background">
+        <div className="relative min-h-[600px] md:min-h-[700px]">
           <img
             src={hero}
             alt="Steeze Culture campaign"
-            width={1920}
-            height={1080}
+            width={5016}
+            height={5016}
             className="absolute inset-0 w-full h-full object-cover"
           />
-          <div className="absolute inset-0 bg-gradient-to-r from-background via-background/70 to-transparent" />
-          <div className="absolute inset-0 bg-gradient-to-t from-background via-transparent to-transparent" />
-          <div className="absolute inset-0 grain opacity-40" />
+          <div className="absolute inset-0 bg-gradient-to-r from-background/50 via-transparent to-transparent" />
+          <div className="absolute inset-0 bg-gradient-to-t from-background/40 via-transparent to-transparent" />
+          <div className="absolute inset-0 grain opacity-5" />
 
           <div className="relative h-full mx-auto max-w-7xl px-4 sm:px-6 flex flex-col justify-end pb-16 md:justify-center md:pb-0">
             <div className="max-w-2xl">
               <div className="flex items-center gap-3 mb-5">
                 <div className="h-px w-12 bg-primary" />
-                <span className="text-xs tracking-[0.3em] text-primary font-display">DROP 01 / 2026</span>
+                <span className="text-xs tracking-[0.3em] text-primary font-display">DROP 01 / 2027</span>
               </div>
               <h1 className="font-display text-[14vw] sm:text-7xl md:text-8xl leading-[0.85] tracking-tight">
                 Steeze<br />

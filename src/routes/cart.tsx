@@ -1,5 +1,6 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { Trash2, ArrowRight, ShoppingBag } from "lucide-react";
+import { Trash2, ArrowRight, ShoppingBag, Tag } from "lucide-react";
+import { useState } from "react";
 import { formatINR, useCart } from "@/lib/cart";
 import { PRODUCTS } from "@/lib/products";
 
@@ -9,9 +10,11 @@ export const Route = createFileRoute("/cart")({
 });
 
 function CartPage() {
-  const { items, remove, setQty, subtotal, count } = useCart();
+  const { items, remove, setQty, subtotal, count, coupon, couponError, applyCoupon, removeCoupon } = useCart();
+  const [couponCode, setCouponCode] = useState("");
   const shipping = subtotal === 0 ? 0 : subtotal >= 1999 ? 0 : 99;
-  const total = subtotal + shipping;
+  const discount = coupon ? Math.min(coupon.discount, subtotal) : 0;
+  const total = subtotal + shipping - discount;
 
   if (items.length === 0) {
     return (
@@ -72,9 +75,47 @@ function CartPage() {
 
         <aside className="border border-border p-6 h-fit bg-surface lg:sticky lg:top-24">
           <h2 className="font-display text-2xl tracking-widest">Order Summary</h2>
+
+          {/* Coupon input */}
+          <div className="mt-5">
+            {coupon ? (
+              <div className="flex items-center justify-between bg-primary/10 border border-primary px-3 py-2">
+                <div className="flex items-center gap-2 text-sm">
+                  <Tag size={14} className="text-primary" />
+                  <span className="font-display tracking-widest text-primary">{coupon.code}</span>
+                  <span className="text-muted-foreground">−{formatINR(discount)}</span>
+                </div>
+                <button onClick={removeCoupon} className="text-xs text-muted-foreground hover:text-destructive">Remove</button>
+              </div>
+            ) : (
+              <div>
+                <div className="flex gap-2">
+                  <input
+                    type="text"
+                    placeholder="Coupon code"
+                    value={couponCode}
+                    onChange={e => setCouponCode(e.target.value)}
+                    onKeyDown={e => { if (e.key === "Enter") { applyCoupon(couponCode); setCouponCode(""); } }}
+                    className="flex-1 bg-surface border border-border px-3 py-2 text-sm outline-none focus:border-primary uppercase tracking-widest"
+                  />
+                  <button
+                    onClick={() => { applyCoupon(couponCode); setCouponCode(""); }}
+                    className="bg-surface border border-border px-4 py-2 text-sm font-display tracking-widest hover:border-primary hover:text-primary transition"
+                  >
+                    Apply
+                  </button>
+                </div>
+                {couponError && <div className="text-xs text-destructive mt-1">{couponError}</div>}
+              </div>
+            )}
+          </div>
+
           <div className="space-y-2 text-sm mt-5">
             <div className="flex justify-between"><span className="text-muted-foreground">Subtotal</span><span>{formatINR(subtotal)}</span></div>
             <div className="flex justify-between"><span className="text-muted-foreground">Shipping</span><span>{shipping === 0 ? "FREE" : formatINR(shipping)}</span></div>
+            {discount > 0 && (
+              <div className="flex justify-between text-primary"><span>Coupon ({coupon!.code})</span><span>−{formatINR(discount)}</span></div>
+            )}
             {subtotal > 0 && subtotal < 1999 && (
               <div className="text-xs text-primary">Add {formatINR(1999 - subtotal)} more for free shipping</div>
             )}

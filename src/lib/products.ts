@@ -6,7 +6,7 @@ import shoes from "@/assets/p-shoes.jpg";
 import jeans from "@/assets/p-jeans.jpg";
 
 export type Category =
-  | "T-Shirts" | "Pants" | "Lowers" | "Jeans" | "Caps" | "Shoes" | "Accessories";
+  | "T-Shirts" | "Shirts" | "Jackets" | "Lowers" | "Sportswear" | "Accessories";
 
 export interface Product {
   id: string;
@@ -20,7 +20,7 @@ export interface Product {
 }
 
 export const CATEGORIES: Category[] = [
-  "T-Shirts","Pants","Lowers","Jeans","Caps","Shoes","Accessories",
+  "T-Shirts","Shirts","Jackets","Lowers","Sportswear","Accessories",
 ];
 
 const tshirtSizes = ["S","M","L","XL","XXL"];
@@ -42,7 +42,7 @@ export const PRODUCTS: Product[] = [
     id: "midnight-cargo",
     name: "Midnight Tactical Cargo",
     description: "Six-pocket utility cargos cut for movement. Adjustable hem, deep side stash pockets.",
-    category: "Pants",
+    category: "Lowers",
     price: 2499,
     image: pants,
     sizes: waistSizes.map((s,i) => ({ size: s, stock: [6,10,14,4,2][i] })),
@@ -61,7 +61,7 @@ export const PRODUCTS: Product[] = [
     id: "ashfall-cap",
     name: "Ashfall Curved Cap",
     description: "Structured 6-panel with embroidered monogram. One size, snapback closure.",
-    category: "Caps",
+    category: "Accessories",
     price: 899,
     image: cap,
     sizes: [{ size: "One Size", stock: 22 }],
@@ -70,7 +70,7 @@ export const PRODUCTS: Product[] = [
     id: "blocknight-runner",
     name: "Blocknight Chunky Runner",
     description: "Triple-stack sole, orange TPU heel cage. Built for late commutes and longer nights.",
-    category: "Shoes",
+    category: "Accessories",
     price: 4499,
     image: shoes,
     sizes: shoeSizes.map((s,i) => ({ size: s, stock: [2,6,8,5,3,1][i] })),
@@ -79,7 +79,7 @@ export const PRODUCTS: Product[] = [
     id: "underpass-jeans",
     name: "Underpass Distressed Jeans",
     description: "Rigid black denim with hand-shredded knees. Relaxed straight fit.",
-    category: "Jeans",
+    category: "Lowers",
     price: 2899,
     image: jeans,
     sizes: waistSizes.map((s,i) => ({ size: s, stock: [3,5,7,4,0][i] })),

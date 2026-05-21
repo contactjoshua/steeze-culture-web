@@ -18,6 +18,7 @@ function LoginPage() {
   const [name, setName] = useState("");
   const [error, setError] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
+  const [showWelcomeCoupon, setShowWelcomeCoupon] = useState(false);
 
   const handleSubmit = async (e: FormEvent) => {
     e.preventDefault();
@@ -34,6 +35,9 @@ function LoginPage() {
           },
         });
         if (error) throw error;
+        // Mark as eligible for welcome coupon
+        localStorage.setItem("steeze_welcome_eligible", "true");
+        setShowWelcomeCoupon(true);
         setError("Check your email to confirm your account, then sign in.");
         setMode("signin");
       } else {
@@ -115,6 +119,28 @@ function LoginPage() {
       </button>
 
       <Link to="/" className="block mt-8 text-center text-xs text-muted-foreground hover:text-primary tracking-widest">← BACK TO HOME</Link>
+
+      {/* Welcome coupon popup */}
+      {showWelcomeCoupon && (
+        <div className="fixed inset-0 z-50 grid place-items-center px-4" onClick={() => setShowWelcomeCoupon(false)}>
+          <div className="absolute inset-0 bg-black/60" />
+          <div className="relative bg-background border border-primary p-8 max-w-sm text-center" onClick={e => e.stopPropagation()}>
+            <div className="text-xs tracking-[0.3em] text-primary font-display">WELCOME TO THE CULTURE</div>
+            <h2 className="font-display text-4xl mt-2">₹100 OFF</h2>
+            <p className="text-muted-foreground text-sm mt-2">Your first order. Use the code below at checkout:</p>
+            <div className="mt-4 bg-surface border-2 border-dashed border-primary px-6 py-3 font-display text-2xl tracking-[0.2em] text-primary select-all">
+              WELCOME100
+            </div>
+            <p className="text-xs text-muted-foreground mt-3">Apply this in your cart to get ₹100 off.</p>
+            <button
+              onClick={() => setShowWelcomeCoupon(false)}
+              className="mt-5 bg-primary text-primary-foreground px-6 py-3 font-display tracking-widest text-sm hover:bg-primary/90 transition"
+            >
+              GOT IT
+            </button>
+          </div>
+        </div>
+      )}
     </div>
   );
 }

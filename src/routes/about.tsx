@@ -1,6 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useState } from "react";
-import hero from "@/assets/hero.jpg";
+import hero from "@/assets/Streetz.png";
 
 export const Route = createFileRoute("/about")({
   head: () => ({
@@ -29,13 +29,11 @@ function About() {
 
       <section className="mx-auto max-w-3xl px-4 sm:px-6 py-20 space-y-6 text-lg leading-relaxed text-foreground/80">
         <p>
-          Steeze Culture started in a Mumbai garage in 2024 — three friends, one screen-printer
-          and a hatred for boring clothes. We make streetwear for the kids who skate
-          through traffic, dance at 2am and treat the city like their studio.
+          STEEZE CULTURE began in Chennai in 2027 with a simple belief: ordinary was never an option. Built around bold design, oversized fits, and street-inspired identity, we create clothing for those who lead instead of follow. This is not just fashion. This is culture you wear.
         </p>
         <p>
           Every drop is small-batch, designed and stitched in India, with heavyweight
-          fabrics that actually hold up. No fast fashion energy, no influencer fluff —
+          fabrics that actually hold up. No fast fashion energy, no influencer fluff -
           just gear built for movement.
         </p>
         <p>

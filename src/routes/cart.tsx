@@ -105,11 +105,11 @@ function CartPage() {
                     placeholder="Coupon code"
                     value={couponCode}
                     onChange={e => setCouponCode(e.target.value)}
-                    onKeyDown={e => { if (e.key === "Enter") { applyCoupon(couponCode); setCouponCode(""); } }}
+                    onKeyDown={e => { if (e.key === "Enter") { applyCoupon(couponCode).then(() => setCouponCode("")); } }}
                     className="flex-1 bg-surface border border-border px-3 py-2 text-sm outline-none focus:border-primary uppercase tracking-widest"
                   />
                   <button
-                    onClick={() => { applyCoupon(couponCode); setCouponCode(""); }}
+                    onClick={() => { applyCoupon(couponCode).then(() => setCouponCode("")); }}
                     className="bg-surface border border-border px-4 py-2 text-sm font-display tracking-widest hover:border-primary hover:text-primary transition"
                   >
                     Apply

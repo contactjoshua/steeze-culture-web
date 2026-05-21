@@ -1,4 +1,5 @@
 import { createContext, useContext, useEffect, useState, type ReactNode } from "react";
+import { supabase } from "@/integrations/supabase/client";
 
 export interface CartItem {
   productId: string;
@@ -11,11 +12,8 @@ export interface Coupon {
   code: string;
   discount: number;
   description: string;
+  coupon_id?: string;
 }
-
-const VALID_COUPONS: Record<string, Coupon> = {
-  WELCOME100: { code: "WELCOME100", discount: 100, description: "Welcome discount — ₹100 off" },
-};
 
 interface CartContextType {
   items: CartItem[];
@@ -27,7 +25,7 @@ interface CartContextType {
   subtotal: number;
   coupon: Coupon | null;
   couponError: string | null;
-  applyCoupon: (code: string) => boolean;
+  applyCoupon: (code: string) => Promise<boolean>;
   removeCoupon: () => void;
 }
 
@@ -69,23 +67,35 @@ export function CartProvider({ children }: { children: ReactNode }) {
     ));
   const clear = () => { setItems([]); setCoupon(null); };
 
-  const applyCoupon = (code: string): boolean => {
+  const applyCoupon = async (code: string): Promise<boolean> => {
     setCouponError(null);
-    const upper = code.trim().toUpperCase();
-    const found = VALID_COUPONS[upper];
-    if (!found) {
-      setCouponError("Invalid coupon code");
+    const trimmed = code.trim();
+    if (!trimmed) {
+      setCouponError("Please enter a coupon code");
       return false;
     }
-    if (upper === "WELCOME100") {
-      const used = localStorage.getItem("steeze_welcome_used");
-      if (used) {
-        setCouponError("This coupon has already been used");
+    try {
+      const { data, error } = await (supabase.rpc as any)("validate_coupon", { coupon_code: trimmed });
+      if (error) {
+        setCouponError("Failed to validate coupon");
         return false;
       }
+      const result = data as { valid: boolean; error?: string; code?: string; discount?: number; description?: string; coupon_id?: string };
+      if (!result.valid) {
+        setCouponError(result.error ?? "Invalid coupon code");
+        return false;
+      }
+      setCoupon({
+        code: result.code!,
+        discount: result.discount!,
+        description: result.description ?? "",
+        coupon_id: result.coupon_id,
+      });
+      return true;
+    } catch {
+      setCouponError("Failed to validate coupon");
+      return false;
     }
-    setCoupon(found);
-    return true;
   };
 
   const removeCoupon = () => {

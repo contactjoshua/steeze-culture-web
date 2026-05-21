@@ -17,6 +17,7 @@ export interface Product {
   image: string;
   sizes: { size: string; stock: number }[];
   isNew?: boolean;
+  isFeatured?: boolean;
 }
 
 export const CATEGORIES: Category[] = [

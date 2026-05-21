@@ -3,7 +3,8 @@ import { ShoppingBag, User, Menu, X, Shield, ChevronRight, ChevronLeft, Search }
 import { useState, useRef, useEffect, useMemo } from "react";
 import { useCart } from "@/lib/cart";
 import { useIsAdmin } from "@/lib/use-admin";
-import { CATEGORIES, PRODUCTS, type Category } from "@/lib/products";
+import { CATEGORIES, type Category } from "@/lib/products";
+import { useProducts } from "@/lib/use-products";
 import { formatINR } from "@/lib/cart";
 import logo from "@/assets/Streetz.png";
 
@@ -24,8 +25,8 @@ export function Header() {
   const searchRef = useRef<HTMLDivElement>(null);
   const inputRef = useRef<HTMLInputElement>(null);
   const navigate = useNavigate();
+  const { data: allProducts = [] } = useProducts();
 
-  // Close search when clicking outside
   useEffect(() => {
     const handler = (e: MouseEvent) => {
       if (searchRef.current && !searchRef.current.contains(e.target as Node)) {
@@ -36,21 +37,19 @@ export function Header() {
     return () => document.removeEventListener("mousedown", handler);
   }, []);
 
-  // Focus input when search opens
   useEffect(() => {
     if (searchOpen) inputRef.current?.focus();
   }, [searchOpen]);
 
-  // Filter products based on query
   const suggestions = useMemo(() => {
     if (query.trim().length < 2) return [];
     const q = query.toLowerCase();
-    return PRODUCTS.filter(p =>
+    return allProducts.filter(p =>
       p.name.toLowerCase().includes(q) ||
       p.description.toLowerCase().includes(q) ||
       p.category.toLowerCase().includes(q)
     ).slice(0, 6);
-  }, [query]);
+  }, [query, allProducts]);
 
   const closeMenu = () => {
     setOpen(false);
@@ -74,7 +73,6 @@ export function Header() {
             <span className="font-display text-2xl tracking-wider">Steeze<span className="text-primary">.</span>Culture</span>
           </Link>
 
-          {/* Search bar */}
           <div ref={searchRef} className="hidden sm:block flex-1 max-w-md relative">
             <div className="relative">
               <Search size={16} className="absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground" />
@@ -97,7 +95,6 @@ export function Header() {
               )}
             </div>
 
-            {/* Suggestions dropdown */}
             {searchOpen && query.trim().length >= 2 && (
               <div className="absolute top-full left-0 right-0 mt-1 bg-background border border-border shadow-lg max-h-[400px] overflow-y-auto z-50">
                 {suggestions.length === 0 ? (
@@ -138,7 +135,6 @@ export function Header() {
             )}
           </div>
 
-          {/* Mobile search toggle */}
           <button
             className="sm:hidden p-2 hover:text-primary transition-colors"
             onClick={() => setSearchOpen(v => !v)}
@@ -167,7 +163,6 @@ export function Header() {
           </div>
         </div>
 
-        {/* Mobile search bar — expands below header */}
         {searchOpen && (
           <div className="sm:hidden border-t border-border px-4 py-3" ref={searchRef}>
             <div className="relative">
@@ -236,7 +231,6 @@ export function Header() {
         </div>
 
         <nav className="flex flex-col px-6 py-6 gap-5 font-display tracking-widest text-sm">
-          {/* Main level */}
           {menuLevel === "main" && (
             <>
               <Link to="/" onClick={closeMenu} className="text-foreground/80 hover:text-primary transition-colors" activeProps={{ className: "text-primary" }} activeOptions={{ exact: true }}>
@@ -251,7 +245,6 @@ export function Header() {
             </>
           )}
 
-          {/* Shop level — Men / Women */}
           {menuLevel === "shop" && (
             <>
               <Link to="/shop" onClick={closeMenu} className="text-foreground/80 hover:text-primary transition-colors">
@@ -267,7 +260,6 @@ export function Header() {
             </>
           )}
 
-          {/* Men categories */}
           {menuLevel === "men" && (
             <>
               <div className="text-xs text-muted-foreground tracking-[0.3em] mb-1">MEN</div>
@@ -285,7 +277,6 @@ export function Header() {
             </>
           )}
 
-          {/* Women categories */}
           {menuLevel === "women" && (
             <>
               <div className="text-xs text-muted-foreground tracking-[0.3em] mb-1">WOMEN</div>

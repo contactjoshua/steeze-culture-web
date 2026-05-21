@@ -1,7 +1,8 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { ArrowRight } from "lucide-react";
 import hero from "@/assets/Streetz.png";
-import { PRODUCTS, CATEGORIES } from "@/lib/products";
+import { CATEGORIES } from "@/lib/products";
+import { useProducts } from "@/lib/use-products";
 import { ProductCard } from "@/components/site/ProductCard";
 
 export const Route = createFileRoute("/")({
@@ -9,12 +10,14 @@ export const Route = createFileRoute("/")({
 });
 
 function Index() {
-  const featured = PRODUCTS.slice(0, 3);
-  const newArrivals = PRODUCTS.filter(p => p.isNew);
+  const { data: allProducts = [] } = useProducts();
+  const featured = allProducts.filter(p => p.isFeatured).slice(0, 3).concat(
+    allProducts.filter(p => !p.isFeatured).slice(0, Math.max(0, 3 - allProducts.filter(p => p.isFeatured).length))
+  ).slice(0, 3);
+  const newArrivals = allProducts.filter(p => p.isNew);
 
   return (
     <div>
-      {/* HERO */}
       <section className="relative overflow-hidden bg-background">
         <div className="relative min-h-[600px] md:min-h-[700px]">
           <img
@@ -57,14 +60,13 @@ function Index() {
         </div>
       </section>
 
-      {/* MARQUEE STRIP */}
       <div className="border-y border-border bg-surface overflow-hidden py-3">
         <div className="ticker flex whitespace-nowrap font-display tracking-widest text-sm text-muted-foreground">
           {Array.from({ length: 2 }).map((_, i) => (
             <span key={i} className="flex shrink-0">
               {["FREE SHIPPING OVER ₹1999","COD AVAILABLE","UPI · GPAY · PHONEPE","NEW DROPS EVERY FRIDAY","MADE IN INDIA"].concat(["FREE SHIPPING OVER ₹1999","COD AVAILABLE","UPI · GPAY · PHONEPE","NEW DROPS EVERY FRIDAY","MADE IN INDIA"]).map((t,j) => (
                 <span key={j} className="mx-8 flex items-center gap-8">
-                  {t} <span className="text-primary">✦</span>
+                  {t} <span className="text-primary">&bull;</span>
                 </span>
               ))}
             </span>
@@ -72,7 +74,6 @@ function Index() {
         </div>
       </div>
 
-      {/* CATEGORIES */}
       <section className="mx-auto max-w-7xl px-4 sm:px-6 py-20">
         <div className="flex items-end justify-between mb-8">
           <div>
@@ -101,7 +102,6 @@ function Index() {
         </div>
       </section>
 
-      {/* FEATURED */}
       <section className="mx-auto max-w-7xl px-4 sm:px-6 py-12">
         <div className="flex items-end justify-between mb-8">
           <div>
@@ -114,7 +114,6 @@ function Index() {
         </div>
       </section>
 
-      {/* NEW ARRIVALS */}
       <section className="mx-auto max-w-7xl px-4 sm:px-6 py-20">
         <div className="flex items-end justify-between mb-8">
           <div>

@@ -1,4 +1,4 @@
-import { createFileRoute, Link, useNavigate, redirect } from "@tanstack/react-router";
+import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useState, type FormEvent } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { lovable } from "@/integrations/lovable";
@@ -120,7 +120,6 @@ function LoginPage() {
 
       <Link to="/" className="block mt-8 text-center text-xs text-muted-foreground hover:text-primary tracking-widest">← BACK TO HOME</Link>
 
-      {/* Welcome coupon popup */}
       {showWelcomeCoupon && (
         <div className="fixed inset-0 z-50 grid place-items-center px-4" onClick={() => setShowWelcomeCoupon(false)}>
           <div className="absolute inset-0 bg-black/60" />
@@ -144,6 +143,3 @@ function LoginPage() {
     </div>
   );
 }
-
-// Suppress unused import warning for redirect (kept for potential beforeLoad use)
-void redirect;

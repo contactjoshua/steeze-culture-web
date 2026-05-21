@@ -1,17 +1,17 @@
-import { createFileRoute, Link, notFound } from "@tanstack/react-router";
+import { createFileRoute, Link } from "@tanstack/react-router";
 import { useState } from "react";
 import { Star, ShoppingBag, Truck, Shield, RotateCcw } from "lucide-react";
 import { getProduct, stockLabel, type Product } from "@/lib/products";
+import { useProduct } from "@/lib/use-products";
 import { formatINR, useCart } from "@/lib/cart";
 
 export const Route = createFileRoute("/product/$id")({
   loader: ({ params }) => {
     const product = getProduct(params.id);
-    if (!product) throw notFound();
-    return { product } as { product: NonNullable<ReturnType<typeof getProduct>> };
+    return { product } as { product: ReturnType<typeof getProduct> };
   },
   head: ({ loaderData }) => ({
-    meta: loaderData
+    meta: loaderData?.product
       ? [
           { title: `${loaderData.product.name} — Steeze Culture` },
           { name: "description", content: loaderData.product.description },
@@ -31,10 +31,19 @@ export const Route = createFileRoute("/product/$id")({
 });
 
 function ProductPage() {
-  const { product } = Route.useLoaderData() as { product: Product };
+  const loaderData = Route.useLoaderData() as { product: Product | undefined };
+  const params = Route.useParams();
+  const { data: dbProduct } = useProduct(params.id);
+  const product = dbProduct ?? loaderData.product;
   const { add } = useCart();
   const [size, setSize] = useState<string | null>(null);
   const [added, setAdded] = useState(false);
+
+  if (!product) return (
+    <div className="p-20 text-center">
+      <h1 className="font-display text-4xl">Loading...</h1>
+    </div>
+  );
 
   const total = product.sizes.reduce((s, v) => s + v.stock, 0);
   const stock = stockLabel(total);
@@ -42,7 +51,7 @@ function ProductPage() {
 
   const handleAdd = () => {
     if (!size) return;
-    add(product.id, size, 1);
+    add(product.id, size, 1, product.price);
     setAdded(true);
     setTimeout(() => setAdded(false), 1500);
   };
@@ -82,7 +91,6 @@ function ProductPage() {
 
           <p className="text-foreground/80 mt-6 leading-relaxed">{product.description}</p>
 
-          {/* Sizes */}
           <div className="mt-8">
             <div className="flex items-center justify-between mb-3">
               <h3 className="font-display tracking-widest text-sm text-muted-foreground">Select Size</h3>
@@ -112,14 +120,13 @@ function ProductPage() {
             )}
           </div>
 
-          {/* CTA */}
           <button
             onClick={handleAdd}
             disabled={!size || stock.tone === "out"}
             className="mt-6 w-full bg-primary text-primary-foreground py-4 font-display tracking-widest text-lg flex items-center justify-center gap-3 hover:bg-primary/90 transition disabled:opacity-40 disabled:cursor-not-allowed"
           >
             <ShoppingBag size={18} />
-            {stock.tone === "out" ? "Sold Out" : added ? "Added To Cart ✓" : !size ? "Select A Size" : "Add To Cart"}
+            {stock.tone === "out" ? "Sold Out" : added ? "Added To Cart" : !size ? "Select A Size" : "Add To Cart"}
           </button>
 
           <div className="mt-6 grid grid-cols-3 gap-3 text-xs">
@@ -137,7 +144,6 @@ function ProductPage() {
         </div>
       </div>
 
-      {/* Reviews */}
       <section className="mt-20 border-t border-border pt-12">
         <div className="flex items-end justify-between mb-6">
           <div>

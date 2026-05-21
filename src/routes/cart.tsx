@@ -2,7 +2,7 @@ import { createFileRoute, Link } from "@tanstack/react-router";
 import { Trash2, ArrowRight, ShoppingBag, Tag } from "lucide-react";
 import { useState } from "react";
 import { formatINR, useCart } from "@/lib/cart";
-import { PRODUCTS } from "@/lib/products";
+import { useProducts } from "@/lib/use-products";
 
 export const Route = createFileRoute("/cart")({
   head: () => ({ meta: [{ title: "Cart — Steeze Culture" }] }),
@@ -10,8 +10,16 @@ export const Route = createFileRoute("/cart")({
 });
 
 function CartPage() {
-  const { items, remove, setQty, subtotal, count, coupon, couponError, applyCoupon, removeCoupon } = useCart();
+  const { items, remove, setQty, count, coupon, couponError, applyCoupon, removeCoupon } = useCart();
+  const { data: allProducts } = useProducts();
   const [couponCode, setCouponCode] = useState("");
+
+  const subtotal = items.reduce((s, it) => {
+    const p = allProducts?.find(p => p.id === it.productId);
+    const price = p?.price ?? it.price ?? 0;
+    return s + price * it.quantity;
+  }, 0);
+
   const shipping = subtotal === 0 ? 0 : subtotal >= 1999 ? 0 : 99;
   const discount = coupon ? Math.min(coupon.discount, subtotal) : 0;
   const total = subtotal + shipping - discount;
@@ -39,30 +47,33 @@ function CartPage() {
       <div className="grid lg:grid-cols-[1fr_380px] gap-10">
         <div className="space-y-4">
           {items.map(it => {
-            const p = PRODUCTS.find(p => p.id === it.productId);
-            if (!p) return null;
+            const p = allProducts?.find(p => p.id === it.productId);
+            const name = p?.name ?? it.productId;
+            const image = p?.image ?? "";
+            const category = p?.category ?? "";
+            const price = p?.price ?? it.price ?? 0;
             return (
               <div key={it.productId + it.size} className="flex gap-4 border border-border p-4 bg-surface">
-                <Link to="/product/$id" params={{ id: p.id }} className="w-24 h-28 sm:w-28 sm:h-32 bg-background shrink-0 overflow-hidden">
-                  <img src={p.image} alt={p.name} width={200} height={250} loading="lazy" className="w-full h-full object-cover" />
+                <Link to="/product/$id" params={{ id: it.productId }} className="w-24 h-28 sm:w-28 sm:h-32 bg-background shrink-0 overflow-hidden">
+                  {image ? <img src={image} alt={name} width={200} height={250} loading="lazy" className="w-full h-full object-cover" /> : <div className="w-full h-full bg-surface-2" />}
                 </Link>
                 <div className="flex-1 min-w-0 flex flex-col justify-between">
                   <div>
-                    <div className="text-xs text-muted-foreground tracking-widest">{p.category.toUpperCase()}</div>
-                    <Link to="/product/$id" params={{ id: p.id }} className="font-display text-xl hover:text-primary">
-                      {p.name}
+                    {category && <div className="text-xs text-muted-foreground tracking-widest">{category.toUpperCase()}</div>}
+                    <Link to="/product/$id" params={{ id: it.productId }} className="font-display text-xl hover:text-primary">
+                      {name}
                     </Link>
                     <div className="text-sm text-muted-foreground mt-0.5">Size: {it.size}</div>
                   </div>
                   <div className="flex items-end justify-between gap-3">
                     <div className="flex items-center border border-border">
-                      <button onClick={() => setQty(p.id, it.size, it.quantity - 1)} className="w-8 h-8 hover:bg-surface-2">−</button>
+                      <button onClick={() => setQty(it.productId, it.size, it.quantity - 1)} className="w-8 h-8 hover:bg-surface-2">−</button>
                       <span className="w-8 text-center">{it.quantity}</span>
-                      <button onClick={() => setQty(p.id, it.size, it.quantity + 1)} className="w-8 h-8 hover:bg-surface-2">+</button>
+                      <button onClick={() => setQty(it.productId, it.size, it.quantity + 1)} className="w-8 h-8 hover:bg-surface-2">+</button>
                     </div>
                     <div className="text-right">
-                      <div className="font-display text-xl">{formatINR(p.price * it.quantity)}</div>
-                      <button onClick={() => remove(p.id, it.size)} className="text-xs text-muted-foreground hover:text-destructive inline-flex items-center gap-1 mt-1">
+                      <div className="font-display text-xl">{formatINR(price * it.quantity)}</div>
+                      <button onClick={() => remove(it.productId, it.size)} className="text-xs text-muted-foreground hover:text-destructive inline-flex items-center gap-1 mt-1">
                         <Trash2 size={12} /> Remove
                       </button>
                     </div>
@@ -76,7 +87,6 @@ function CartPage() {
         <aside className="border border-border p-6 h-fit bg-surface lg:sticky lg:top-24">
           <h2 className="font-display text-2xl tracking-widest">Order Summary</h2>
 
-          {/* Coupon input */}
           <div className="mt-5">
             {coupon ? (
               <div className="flex items-center justify-between bg-primary/10 border border-primary px-3 py-2">

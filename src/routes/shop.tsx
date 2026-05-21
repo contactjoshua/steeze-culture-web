@@ -1,6 +1,7 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useMemo, useState } from "react";
-import { PRODUCTS, CATEGORIES, type Category } from "@/lib/products";
+import { CATEGORIES, type Category } from "@/lib/products";
+import { useProducts } from "@/lib/use-products";
 import { ProductCard } from "@/components/site/ProductCard";
 
 type Search = { category?: Category };
@@ -20,16 +21,17 @@ export const Route = createFileRoute("/shop")({
 
 function Shop() {
   const { category: initial } = Route.useSearch();
+  const { data: allProducts = [], isLoading } = useProducts();
   const [cat, setCat] = useState<Category | "All">(initial ?? "All");
   const [maxPrice, setMaxPrice] = useState(5000);
   const [inStockOnly, setInStockOnly] = useState(false);
 
-  const products = useMemo(() => PRODUCTS.filter(p => {
+  const products = useMemo(() => allProducts.filter(p => {
     if (cat !== "All" && p.category !== cat) return false;
     if (p.price > maxPrice) return false;
     if (inStockOnly && p.sizes.every(s => s.stock === 0)) return false;
     return true;
-  }), [cat, maxPrice, inStockOnly]);
+  }), [allProducts, cat, maxPrice, inStockOnly]);
 
   return (
     <div className="mx-auto max-w-7xl px-4 sm:px-6 py-10 md:py-16">
@@ -39,7 +41,6 @@ function Shop() {
       </div>
 
       <div className="grid md:grid-cols-[240px_1fr] gap-10">
-        {/* Filters */}
         <aside className="space-y-8">
           <div>
             <h3 className="font-display text-lg mb-3 text-muted-foreground tracking-widest">Category</h3>
@@ -79,8 +80,8 @@ function Shop() {
           </label>
         </aside>
 
-        {/* Grid */}
         <div>
+          {isLoading && <div className="text-sm text-muted-foreground mb-4">Loading products…</div>}
           <div className="text-sm text-muted-foreground mb-4">{products.length} products</div>
           {products.length === 0 ? (
             <div className="border border-border p-10 text-center text-muted-foreground">

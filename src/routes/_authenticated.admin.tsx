@@ -24,7 +24,18 @@ type ProductRow = {
   is_new: boolean;
 };
 
-const CATEGORIES = ["T-Shirts", "Pants", "Lowers", "Jeans", "Caps", "Shoes", "Accessories"];
+const CATEGORIES = ["T-Shirts", "Shirts", "Jackets", "Lowers", "Sportswear", "Accessories"];
+
+const SIZE_PRESETS: Record<string, string[]> = {
+  "T-Shirts": ["S", "M", "L", "XL", "XXL"],
+  "Shirts": ["S", "M", "L", "XL", "XXL"],
+  "Jackets": ["S", "M", "L", "XL", "XXL"],
+  "Lowers": ["S", "M", "L", "XL", "XXL"],
+  "Sportswear": ["S", "M", "L", "XL", "XXL"],
+  "Accessories": ["Free Size"],
+};
+
+type SizeVariant = { size: string; stock: number };
 
 function AdminPage() {
   const { data: isAdmin, isLoading } = useIsAdmin();
@@ -149,9 +160,58 @@ function ProductForm({
   const [isActive, setIsActive] = useState(initial?.is_active ?? true);
   const [isFeatured, setIsFeatured] = useState(initial?.is_featured ?? false);
   const [isNew, setIsNew] = useState(initial?.is_new ?? false);
+  const [variants, setVariants] = useState<SizeVariant[]>(() => {
+    const presets = SIZE_PRESETS[initial?.category ?? CATEGORIES[0]] ?? ["Free Size"];
+    return presets.map(s => ({ size: s, stock: 10 }));
+  });
   const [uploading, setUploading] = useState(false);
   const [saving, setSaving] = useState(false);
+  const [loadingVariants, setLoadingVariants] = useState(!!initial);
   const [error, setError] = useState<string | null>(null);
+
+  useEffect(() => {
+    if (!initial) return;
+    (async () => {
+      try {
+        const { data, error } = await supabase
+          .from("product_variants")
+          .select("size, stock")
+          .eq("product_id", initial.id);
+        if (error) throw error;
+        if (data && data.length > 0) {
+          setVariants(data.map(v => ({ size: v.size, stock: v.stock })));
+        }
+      } catch {
+        setError("Failed to load size variants");
+      } finally {
+        setLoadingVariants(false);
+      }
+    })();
+  }, [initial]);
+
+  const handleCategoryChange = (newCat: string) => {
+    setCategory(newCat);
+    if (!initial) {
+      const presets = SIZE_PRESETS[newCat] ?? ["Free Size"];
+      setVariants(presets.map(s => ({ size: s, stock: 10 })));
+    }
+  };
+
+  const updateVariantStock = (idx: number, stock: number) => {
+    setVariants(prev => prev.map((v, i) => i === idx ? { ...v, stock: Math.max(0, stock) } : v));
+  };
+
+  const addVariant = () => {
+    setVariants(prev => [...prev, { size: "", stock: 10 }]);
+  };
+
+  const removeVariant = (idx: number) => {
+    setVariants(prev => prev.filter((_, i) => i !== idx));
+  };
+
+  const updateVariantSize = (idx: number, size: string) => {
+    setVariants(prev => prev.map((v, i) => i === idx ? { ...v, size } : v));
+  };
 
   const handleUpload = async (file: File) => {
     setUploading(true);
@@ -186,12 +246,25 @@ function ProductForm({
         is_featured: isFeatured,
         is_new: isNew,
       };
+      let productId = initial?.id;
       if (initial) {
         const { error } = await supabase.from("products").update(payload).eq("id", initial.id);
         if (error) throw error;
       } else {
-        const { error } = await supabase.from("products").insert(payload);
+        const { data: inserted, error } = await supabase.from("products").insert(payload).select("id").single();
         if (error) throw error;
+        productId = inserted.id;
+      }
+
+      if (productId) {
+        await supabase.from("product_variants").delete().eq("product_id", productId);
+        const validVariants = variants.filter(v => v.size.trim());
+        if (validVariants.length > 0) {
+          const { error: varErr } = await supabase.from("product_variants").insert(
+            validVariants.map(v => ({ product_id: productId, size: v.size, stock: v.stock }))
+          );
+          if (varErr) throw varErr;
+        }
       }
       onSaved();
     } catch (err) {
@@ -260,11 +333,50 @@ function ProductForm({
           <div className="grid sm:grid-cols-2 gap-4">
             <div>
               <label className="block text-xs font-display tracking-widest text-muted-foreground mb-2">CATEGORY</label>
-              <select value={category} onChange={e => setCategory(e.target.value)} className="w-full bg-background border border-border px-3 py-2 text-sm">
+              <select value={category} onChange={e => handleCategoryChange(e.target.value)} className="w-full bg-background border border-border px-3 py-2 text-sm">
                 {CATEGORIES.map(c => <option key={c}>{c}</option>)}
               </select>
             </div>
             <Field label="Price (₹)" value={price} onChange={setPrice} type="number" required />
+          </div>
+
+          <div>
+            <label className="block text-xs font-display tracking-widest text-muted-foreground mb-2">SIZES & STOCK</label>
+            {loadingVariants ? (
+              <div className="text-sm text-muted-foreground">Loading variants...</div>
+            ) : (
+              <div className="space-y-2">
+                {variants.map((v, i) => (
+                  <div key={i} className="flex items-center gap-2">
+                    <input
+                      value={v.size}
+                      onChange={e => updateVariantSize(i, e.target.value)}
+                      placeholder="Size"
+                      className="w-24 bg-background border border-border px-3 py-2 text-sm"
+                    />
+                    <input
+                      type="number"
+                      value={v.stock}
+                      onChange={e => updateVariantStock(i, Number(e.target.value))}
+                      min={0}
+                      placeholder="Stock"
+                      className="w-20 bg-background border border-border px-3 py-2 text-sm"
+                    />
+                    <span className="text-xs text-muted-foreground">qty</span>
+                    <button type="button" onClick={() => removeVariant(i)} className="p-1 hover:text-destructive">
+                      <Trash2 size={14} />
+                    </button>
+                  </div>
+                ))}
+                <button
+                  type="button"
+                  onClick={addVariant}
+                  className="text-xs font-display tracking-widest text-primary hover:underline inline-flex items-center gap-1 mt-1"
+                >
+                  <Plus size={12} /> Add Size
+                </button>
+              </div>
+            )}
           </div>
 
           <div className="flex flex-wrap gap-4 pt-2">

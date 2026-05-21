@@ -1,10 +1,10 @@
 import { createContext, useContext, useEffect, useState, type ReactNode } from "react";
-import { PRODUCTS } from "./products";
 
 export interface CartItem {
   productId: string;
   size: string;
   quantity: number;
+  price: number;
 }
 
 export interface Coupon {
@@ -19,7 +19,7 @@ const VALID_COUPONS: Record<string, Coupon> = {
 
 interface CartContextType {
   items: CartItem[];
-  add: (productId: string, size: string, qty?: number) => void;
+  add: (productId: string, size: string, qty?: number, price?: number) => void;
   remove: (productId: string, size: string) => void;
   setQty: (productId: string, size: string, qty: number) => void;
   clear: () => void;
@@ -50,7 +50,7 @@ export function CartProvider({ children }: { children: ReactNode }) {
     if (typeof window !== "undefined") localStorage.setItem(KEY, JSON.stringify(items));
   }, [items]);
 
-  const add = (productId: string, size: string, qty = 1) => {
+  const add = (productId: string, size: string, qty = 1, price = 0) => {
     setItems(prev => {
       const idx = prev.findIndex(i => i.productId === productId && i.size === size);
       if (idx >= 0) {
@@ -58,7 +58,7 @@ export function CartProvider({ children }: { children: ReactNode }) {
         next[idx] = { ...next[idx], quantity: next[idx].quantity + qty };
         return next;
       }
-      return [...prev, { productId, size, quantity: qty }];
+      return [...prev, { productId, size, quantity: qty, price }];
     });
   };
   const remove = (productId: string, size: string) =>
@@ -77,7 +77,6 @@ export function CartProvider({ children }: { children: ReactNode }) {
       setCouponError("Invalid coupon code");
       return false;
     }
-    // For WELCOME100, check if this user is eligible (first-time signup)
     if (upper === "WELCOME100") {
       const used = localStorage.getItem("steeze_welcome_used");
       if (used) {
@@ -95,10 +94,7 @@ export function CartProvider({ children }: { children: ReactNode }) {
   };
 
   const count = items.reduce((s, i) => s + i.quantity, 0);
-  const subtotal = items.reduce((s, i) => {
-    const p = PRODUCTS.find(p => p.id === i.productId);
-    return s + (p ? p.price * i.quantity : 0);
-  }, 0);
+  const subtotal = items.reduce((s, i) => s + (i.price || 0) * i.quantity, 0);
 
   return (
     <CartContext.Provider value={{ items, add, remove, setQty, clear, count, subtotal, coupon, couponError, applyCoupon, removeCoupon }}>

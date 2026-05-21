@@ -2,9 +2,9 @@ import { Link } from "@tanstack/react-router";
 
 export function Footer() {
   return (
-    <footer className="mt-24 border-t border-border bg-surface">
-      <div className="overflow-hidden border-b border-border py-4 bg-primary text-primary-foreground">
-        <div className="ticker flex whitespace-nowrap font-display text-2xl tracking-widest">
+    <footer className="relative z-20 mt-24 border-t border-border bg-surface">
+      <div className="overflow-hidden border-b border-border py-2 bg-primary text-primary-foreground">
+        <div className="ticker flex whitespace-nowrap font-display text-xl tracking-widest">
           {Array.from({ length: 2 }).map((_, i) => (
             <span key={i} className="flex shrink-0">
               {Array.from({ length: 8 }).map((_, j) => (
@@ -20,7 +20,7 @@ export function Footer() {
         <div>
           <div className="font-display text-3xl">Steeze<span className="text-primary">.</span>Culture</div>
           <p className="text-muted-foreground text-sm mt-2 max-w-xs">
-            Streetwear forged in concrete cities. Built for the kids who never sit down.
+            Street-driven identity, oversized attitude, and culture in every stitch.
           </p>
         </div>
         <div>
@@ -36,7 +36,7 @@ export function Footer() {
           <ul className="space-y-2 text-sm">
             <li><Link to="/about" className="hover:text-primary">About</Link></li>
             <li><Link to="/about" className="hover:text-primary">Contact</Link></li>
-            <li><Link to="/about" className="hover:text-primary">Shipping</Link></li>
+            <li><Link to="/shipping" className="hover:text-primary">Shipping</Link></li>
           </ul>
         </div>
         <div>

@@ -3,6 +3,7 @@ import { useMemo, useState } from "react";
 import { CATEGORIES, type Category } from "@/lib/products";
 import { useProducts } from "@/lib/use-products";
 import { ProductCard } from "@/components/site/ProductCard";
+import streetGarage from "@/assets/street-garage.png";
 
 type Search = { category?: Category };
 
@@ -34,11 +35,19 @@ function Shop() {
   }), [allProducts, cat, maxPrice, inStockOnly]);
 
   return (
-    <div className="mx-auto max-w-7xl px-4 sm:px-6 py-10 md:py-16">
-      <div className="mb-10">
-        <div className="text-xs tracking-[0.3em] text-primary font-display">THE FULL DROP</div>
-        <h1 className="font-display text-6xl md:text-7xl mt-1">Shop All</h1>
+    <div className="relative min-h-screen">
+      <div className="fixed inset-0 z-0 pointer-events-none" aria-hidden="true">
+        <img
+          src={streetGarage}
+          alt=""
+          className="w-full h-full object-cover object-top"
+        />
       </div>
+      <div className="relative z-10 mx-auto max-w-7xl px-4 sm:px-6 py-10 md:py-16">
+        <div className="mb-10">
+          <div className="text-xs tracking-[0.3em] text-primary font-display">THE FULL DROP</div>
+          <h1 className="font-display text-6xl md:text-7xl mt-1">Shop All</h1>
+        </div>
 
       <div className="grid md:grid-cols-[240px_1fr] gap-10">
         <aside className="space-y-8">
@@ -94,6 +103,7 @@ function Shop() {
           )}
         </div>
       </div>
+    </div>
     </div>
   );
 }

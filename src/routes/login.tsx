@@ -101,6 +101,13 @@ function LoginPage() {
           required minLength={6} maxLength={72}
           className="w-full bg-surface border border-border px-4 py-3 focus:border-primary outline-none"
         />
+        {mode === "signin" && (
+          <div className="text-right">
+            <Link to="/forgot-password" className="text-xs text-muted-foreground hover:text-primary">
+              Forgot password?
+            </Link>
+          </div>
+        )}
         {error && <div className="text-sm text-primary">{error}</div>}
         <button
           type="submit" disabled={loading}

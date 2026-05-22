@@ -134,9 +134,9 @@ function CartPage() {
             <span className="font-display text-xl tracking-widest">Total</span>
             <span className="font-display text-2xl text-primary">{formatINR(total)}</span>
           </div>
-          <button className="mt-5 w-full bg-primary text-primary-foreground py-4 font-display tracking-widest flex items-center justify-center gap-2 hover:bg-primary/90 transition">
+          <Link to="/checkout-address" className="mt-5 w-full bg-primary text-primary-foreground py-4 font-display tracking-widest flex items-center justify-center gap-2 hover:bg-primary/90 transition">
             Checkout <ArrowRight size={16} />
-          </button>
+          </Link>
           <div className="text-[10px] text-muted-foreground text-center mt-3 tracking-widest">
             UPI · GPAY · PHONEPE · CARDS
           </div>

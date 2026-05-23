@@ -19,10 +19,10 @@ import { Route as AboutRouteImport } from './routes/about'
 import { Route as AuthenticatedRouteImport } from './routes/_authenticated'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as ProductIdRouteImport } from './routes/product.$id'
-import { Route as AuthenticatedCheckoutPaymentRouteImport } from './routes/_authenticated.checkout-payment'
-import { Route as AuthenticatedCheckoutAddressRouteImport } from './routes/_authenticated.checkout-address'
-import { Route as AuthenticatedAdminRouteImport } from './routes/_authenticated.admin'
-import { Route as AuthenticatedAccountRouteImport } from './routes/_authenticated.account'
+import { Route as AuthenticatedCheckoutPaymentRouteImport } from './routes/_authenticated/checkout-payment'
+import { Route as AuthenticatedCheckoutAddressRouteImport } from './routes/_authenticated/checkout-address'
+import { Route as AuthenticatedAdminRouteImport } from './routes/_authenticated/admin'
+import { Route as AuthenticatedAccountRouteImport } from './routes/_authenticated/account'
 
 const ShopRoute = ShopRouteImport.update({
   id: '/shop',
